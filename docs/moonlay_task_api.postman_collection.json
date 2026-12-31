@@ -1,0 +1,374 @@
+{
+  "info": {
+    "name": "Moonlay Simple Task Management API",
+    "_postman_id": "a6f7e342-9c2d-4c8e-9c52-88b6b4b0a111",
+    "description": "Koleksi endpoint REST API & Gemini AI Chatbot untuk Technical Test Moonlay Technologies.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agil@moonlay.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Login Sukses",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Agil Pratama\",\n    \"email\": \"agil@moonlay.com\",\n    \"created_at\": \"2026-12-30T14:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Password Salah",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"detail\": \"Email atau password salah.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dewi Lestari\",\n  \"email\": \"dewi@moonlay.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Registrasi Sukses",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\",\n  \"user\": {\n    \"id\": 4,\n    \"name\": \"Dewi Lestari\",\n    \"email\": \"dewi@moonlay.com\",\n    \"created_at\": \"2026-12-30T15:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "409 Email Sudah Terdaftar",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"detail\": \"Email sudah terdaftar. Silakan gunakan email lain atau login.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users (Dropdown Assignee)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Daftar User",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Agil Pratama\",\n    \"email\": \"agil@moonlay.com\",\n    \"created_at\": \"2026-12-30T14:00:00+07:00\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Get Tasks Summary (SQL Aggregation)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks/summary",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "summary"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Task Summary",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"total\": 7,\n  \"todo\": 3,\n  \"in_progress\": 2,\n  \"done\": 2,\n  \"due_today\": 2,\n  \"overdue\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tasks (With Query Filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks?status=In Progress&search=kanban",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"],
+              "query": [
+                { "key": "status", "value": "In Progress" },
+                { "key": "assignee_id", "value": "1", "disabled": true },
+                { "key": "search", "value": "kanban" },
+                { "key": "overdue", "value": "true", "disabled": true }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Daftar Task",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 5,\n    \"title\": \"Implementasi Kanban Board & Drag-and-Drop Status\",\n    \"description\": \"Menambahkan tampilan 3 kolom (Todo, In Progress, Done)...\",\n    \"status\": \"In Progress\",\n    \"deadline\": \"2026-12-30\",\n    \"assignee_id\": 1,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Agil Pratama\",\n      \"email\": \"agil@moonlay.com\"\n    },\n    \"created_at\": \"2026-12-30T14:00:00+07:00\",\n    \"updated_at\": \"2026-12-30T14:00:00+07:00\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Task Detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks/1",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "1"]
+            }
+          },
+          "response": [
+            {
+              "name": "404 Task Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"detail\": \"Task dengan ID 99999 tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review Unit Test Backend\",\n  \"description\": \"Pastikan seluruh endpoint dan cascade delete teruji pytest\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2026-12-31\",\n  \"assignee_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks",
+              "host": ["{{base_url}}"],
+              "path": ["tasks"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Task Dibuat",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 8,\n  \"title\": \"Review Unit Test Backend\",\n  \"description\": \"Pastikan seluruh endpoint dan cascade delete teruji pytest\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2026-12-31\",\n  \"assignee_id\": 1,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Agil Pratama\",\n    \"email\": \"agil@moonlay.com\"\n  },\n  \"created_at\": \"2026-12-30T14:15:00+07:00\",\n  \"updated_at\": \"2026-12-30T14:15:00+07:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\",\n  \"assignee_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/1",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/tasks/1",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "1"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Task Dihapus",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Task berhasil dihapus.\",\n  \"id\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Task Activities (Timeline)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/tasks/1/activities",
+              "host": ["{{base_url}}"],
+              "path": ["tasks", "1", "activities"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Riwayat Aktivitas",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 3,\n    \"task_id\": 1,\n    \"actor_id\": 1,\n    \"actor_name\": \"Agil Pratama\",\n    \"action\": \"status_changed\",\n    \"description\": \"Agil Pratama mengubah status dari Todo menjadi In Progress\",\n    \"created_at\": \"2026-12-30T14:20:00+07:00\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI Chatbot",
+      "item": [
+        {
+          "name": "Chat with Task Assistant (Gemini Function Calling)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Task mana saja yang sudah overdue dan siapa assignee-nya?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chat",
+              "host": ["{{base_url}}"],
+              "path": ["chat"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Jawaban AI Assistant",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"reply\": \"Berikut task yang sudah overdue:\\n- **Audit Keamanan Endpoint** (`In Progress`) — Assignee: Budi Santoso\",\n  \"tools_used\": [\"get_overdue_tasks\"]\n}"
+            },
+            {
+              "name": "503 API Key Belum Diisi",
+              "status": "Service Unavailable",
+              "code": 503,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"detail\": \"GEMINI_API_KEY belum dikonfigurasi di file .env backend. Tambahkan API key Google Gemini terlebih dahulu untuk menggunakan AI Assistant.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

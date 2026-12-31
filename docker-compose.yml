@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: moonlay_task_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moonlay_user
+      POSTGRES_PASSWORD: moonlay_password
+      POSTGRES_DB: moonlay_tasks
+      TZ: Asia/Jakarta
+    ports:
+      - "5432:5432"
+    volumes:
+      - moonlay_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moonlay_user -d moonlay_tasks"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:4
+    container_name: moonlay_adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  moonlay_pgdata:
